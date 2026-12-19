@@ -53,6 +53,23 @@ const scaling = (mapName) => {
 
 	const boxPadY = (settings.enhanced?.value && settings.portrait?.value) ? PORTRAIT_ROW_PADDING : 0;
 
+	// larger map area (enhanced/wide) => pack city labels a little tighter and
+	// keep the same fudge factor, so the extra screen space actually shows
+	// more cities instead of the same number spread farther apart
+	const density = available.width / 640;
+	if (density > 1) {
+		CITYBOX = [
+			Math.max(80, Math.round(CITYBOX_BASE[PX] / Math.sqrt(density))),
+			Math.max(40, Math.round(CITYBOX_BASE[PY] / Math.sqrt(density))),
+		];
+	} else {
+		CITYBOX = [...CITYBOX_BASE];
+	}
+	boxOffset = [
+		CITYBOX[PX] / 2 - 25,
+		CITYBOX[PY] / 2,
+	];
+
 	return {
 		available,
 		projection,
@@ -71,13 +88,15 @@ const boxOverlaps = (a, b) => {
 	return !separated;
 };
 
-const CITYBOX = [
+const CITYBOX_BASE = [
 	136,
 	60,
 ];
+// adjusted in scaling() when the map area is larger (enhanced/wide modes)
+let CITYBOX = [...CITYBOX_BASE];
 
 // calculate the box offset
-const boxOffset = [
+let boxOffset = [
 	// deliberate "fudge factor" in x to center more on number + icon instead of the longest possible city name
 	CITYBOX[PX] / 2 - 25,
 	CITYBOX[PY] / 2,
@@ -207,7 +226,9 @@ class RegionalForecast extends WeatherDisplay {
 		const combinedStations = placeCities(sortedStations, boxPadY, regionalCities);
 
 		// limit stations to 15 on non-portrait, in portrait the additional box height helps with density
-		const limitedStations = combinedStations.slice(0, settings.portrait?.value ? Infinity : 15);
+		// more map area (enhanced/wide) fits more backfill stations
+		const stationLimit = settings.portrait?.value ? Infinity : Math.round(15 * (available.width / 640));
+		const limitedStations = combinedStations.slice(0, stationLimit);
 
 		// get a unit converter
 		const temperatureConverter = temperatureUnit();
