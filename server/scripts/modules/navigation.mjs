@@ -84,6 +84,15 @@ const countLoadedDisplays = () => displays.reduce((acc, display) => {
 	return acc;
 }, 0);
 
+// a display that still has data is showable even if its latest refresh failed:
+// a single unexpected error in a module's catch block sets STATUS.failed even
+// when old data exists, which silently dropped the display from the rotation
+// until the page was reloaded. On a 24/7 stream this shrinks the cycle to a
+// few screens looping forever. Treat has-data displays as displayable.
+const isDisplayable = (display) => !!display
+	&& (display.status === STATUS.loaded || !!display.data)
+	&& display?.timing?.totalScreens > 0;
+
 const hideAllCanvases = () => {
 	displays.forEach((display) => display.hideCanvas());
 };
@@ -127,7 +136,7 @@ const navTo = (direction) => {
 			// Check if displayCount is within bounds and the display exists
 			if (displayCount < displays.length && displays[displayCount]) {
 				const display = displays[displayCount];
-				if (display.status === STATUS.loaded && display.timing?.totalScreens > 0) {
+				if (isDisplayable(display)) {
 					firstDisplay = display;
 				}
 			}
@@ -159,7 +168,7 @@ const loadDisplay = (direction) => {
 	for (let i = 0; i < totalDisplays; i += 1) {
 		// convert form simple 0-10 to start at current display index +/-1 and wrap
 		idx = wrap(curIdx + (i + 1) * direction, totalDisplays);
-		if (displays[idx].status === STATUS.loaded && displays[idx].timing.totalScreens > 0) {
+		if (isDisplayable(displays[idx])) {
 			// Prevent infinite recursion by ensuring we don't select the same display
 			if (idx !== curIdx) {
 				foundSuitableDisplay = true;
@@ -169,7 +178,7 @@ const loadDisplay = (direction) => {
 	}
 
 	// If no other suitable display was found, but current display is still suitable (e.g. user only enabled one display), stay on it
-	if (!foundSuitableDisplay && displays[curIdx] && displays[curIdx].status === STATUS.loaded && displays[curIdx].timing.totalScreens > 0) {
+	if (!foundSuitableDisplay && displays[curIdx] && isDisplayable(displays[curIdx])) {
 		idx = curIdx;
 		foundSuitableDisplay = true;
 	}
