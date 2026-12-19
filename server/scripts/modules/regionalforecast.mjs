@@ -27,6 +27,9 @@ const LON = 0;
 // draw a few less stations in portrait mode to be nice to the api
 const PORTRAIT_ROW_PADDING = 26;
 
+// how long the last good regional map is kept on screen when a refresh loads no cities at all
+const REGIONAL_STALE_LIMIT = 3 * 60 * 60 * 1000;
+
 // set up spacing and scales
 const scaling = (mapName) => {
 	// available space
@@ -244,8 +247,10 @@ class RegionalForecast extends WeatherDisplay {
 					return false;
 				}
 
-				// start off the observation task
-				const observationPromise = getRegionalObservation(city);
+				// cities without a pre-loaded point (or station id) need the point looked up above
+				// passed along, getStationId() reads city.point. the catch keeps a failed observation
+				// from becoming an unhandled rejection when the forecast request below returns early
+				const observationPromise = getRegionalObservation({ ...city, point }).catch(() => false);
 
 				const forecast = await safeJson(`https://api.weather.gov/gridpoints/${point.wfo}/${point.x},${point.y}/forecast`, { retryCount: 1, timeout: 5000 });
 				if (!forecast) {
@@ -312,6 +317,14 @@ class RegionalForecast extends WeatherDisplay {
 
 		// test for data present
 		if (regionalData.length === 0) {
+			// an NWS outage can fail every city at once. keep showing the last good map for a while
+			// (as failed, so navigation can fall back to it) instead of dropping out of the rotation,
+			// but not so long that the forecast day titles have gone out of date
+			if (this.data && Date.now() - (this.dataLoadedAt ?? 0) < REGIONAL_STALE_LIMIT) {
+				this.setStatus(STATUS.failed);
+				return;
+			}
+			this.data = undefined;
 			this.setStatus(STATUS.noData);
 			return;
 		}
@@ -322,6 +335,7 @@ class RegionalForecast extends WeatherDisplay {
 		this.data = {
 			regionalData,
 		};
+		this.dataLoadedAt = Date.now();
 
 		this.setStatus(STATUS.loaded);
 	}

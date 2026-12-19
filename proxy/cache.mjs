@@ -213,6 +213,10 @@ class HttpCache {
 
 				// Handle 304 Not Modified responses - refresh stale cache and serve
 				if (statusCode === 304) {
+					// a 304 has no body, but the response still has to be read to its end, otherwise the
+					// keep-alive socket is never returned to the agent and every revalidation opens a new
+					// TLS connection while the old one sits idle until upstream closes it
+					getRes.resume();
 					if (responseHandled) return; // Prevent double response
 					responseHandled = true;
 
