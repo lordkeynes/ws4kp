@@ -4204,51 +4204,111 @@
 	{
 		"city": "Xenia",
 		"lat": "39.6847",
-		"lon": "-83.9291"
+		"lon": "-83.9291",
+		"point": {
+			"x": 54,
+			"y": 66,
+			"wfo": "ILN"
+		},
+		"id": "KGDK"
 	},
 	{
 		"city": "Muncie",
 		"lat": "40.1934",
-		"lon": "-85.3864"
+		"lon": "-85.3864",
+		"point": {
+			"x": 83,
+			"y": 90,
+			"wfo": "IND"
+		},
+		"id": "KMIE"
 	},
 	{
 		"city": "Lima",
 		"lat": "40.7420",
-		"lon": "-84.1050"
+		"lon": "-84.1050",
+		"point": {
+			"x": 106,
+			"y": 25,
+			"wfo": "IWX"
+		},
+		"id": "KAOH"
 	},
 	{
 		"city": "Findlay",
 		"lat": "41.0114",
-		"lon": "-83.6500"
+		"lon": "-83.6500",
+		"point": {
+			"x": 18,
+			"y": 37,
+			"wfo": "CLE"
+		},
+		"id": "KFDY"
 	},
 	{
 		"city": "Wapakoneta",
 		"lat": "40.5678",
-		"lon": "-84.2624"
+		"lon": "-84.2624",
+		"point": {
+			"x": 39,
+			"y": 105,
+			"wfo": "ILN"
+		},
+		"id": "KAXV"
 	},
 	{
 		"city": "Hamilton",
 		"lat": "39.3995",
-		"lon": "-84.5611"
+		"lon": "-84.5611",
+		"point": {
+			"x": 33,
+			"y": 51,
+			"wfo": "ILN"
+		},
+		"id": "KHAO"
 	},
 	{
 		"city": "Zanesville",
 		"lat": "39.9403",
-		"lon": "-82.0132"
+		"lon": "-82.0132",
+		"point": {
+			"x": 10,
+			"y": 36,
+			"wfo": "PBZ"
+		},
+		"id": "KZZV"
 	},
 	{
 		"city": "Troy",
 		"lat": "40.0395",
-		"lon": "-84.2033"
+		"lon": "-84.2033",
+		"point": {
+			"x": 43,
+			"y": 81,
+			"wfo": "ILN"
+		},
+		"id": "KDAY"
 	},
 	{
 		"city": "Piqua",
 		"lat": "40.1398",
-		"lon": "-84.2438"
+		"lon": "-84.2438",
+		"point": {
+			"x": 41,
+			"y": 86,
+			"wfo": "ILN"
+		},
+		"id": "KVES"
 	},
 	{
 		"city": "Eaton",
 		"lat": "39.7437",
-		"lon": "-84.6366"
+		"lon": "-84.6366",
+		"point": {
+			"x": 29,
+			"y": 67,
+			"wfo": "ILN"
+		},
+		"id": "KRID"
 	}
 ]
