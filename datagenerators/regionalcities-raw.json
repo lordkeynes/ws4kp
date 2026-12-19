@@ -1,5 +1,55 @@
 [
 	{
+		"city": "Xenia",
+		"lat": -83.9291,
+		"lon": 39.6847
+	},
+	{
+		"city": "Muncie",
+		"lat": -85.3864,
+		"lon": 40.1934
+	},
+	{
+		"city": "Lima",
+		"lat": -84.105,
+		"lon": 40.742
+	},
+	{
+		"city": "Findlay",
+		"lat": -83.65,
+		"lon": 41.0114
+	},
+	{
+		"city": "Wapakoneta",
+		"lat": -84.2624,
+		"lon": 40.5678
+	},
+	{
+		"city": "Hamilton",
+		"lat": -84.5611,
+		"lon": 39.3995
+	},
+	{
+		"city": "Zanesville",
+		"lat": -82.0132,
+		"lon": 39.9403
+	},
+	{
+		"city": "Troy",
+		"lat": -84.2033,
+		"lon": 40.0395
+	},
+	{
+		"city": "Piqua",
+		"lat": -84.2438,
+		"lon": 40.1398
+	},
+	{
+		"city": "Eaton",
+		"lat": -84.6366,
+		"lon": 39.7437
+	},
+	{
 		"city": "Tampa",
 		"lat": -82.45927,
 		"lon": 27.94653
