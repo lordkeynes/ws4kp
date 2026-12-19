@@ -49,6 +49,7 @@ class Climate extends WeatherDisplay {
 		if (!rawStations) {
 			console.error('Could not find any stations for climate data');
 			this.setStatus(STATUS.noData);
+			return;
 		}
 
 		if (debugFlag('climate')) {
