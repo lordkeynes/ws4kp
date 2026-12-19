@@ -54,6 +54,7 @@ class FilmstripWeatherDisplay extends WeatherDisplay {
 		this.imageMax = options.imageMax;
 		// update timing
 		this.timing.baseDelay = 350;
+		this.startOnLastFrame = options.startOnLastFrame;
 		this.timing.delay = buildDelay(this.imageMax, options.startOnLastFrame);
 	}
 
@@ -126,8 +127,13 @@ class FilmstripWeatherDisplay extends WeatherDisplay {
 		// these frames match the current view, so drop any offset left over from a change of mode
 		scrollArea.style.transform = '';
 
-		// set max length
-		this.timing.totalScreens = radarInfo.length;
+		// build the loop from the frames that actually loaded. the timing made in the constructor is
+		// for imageMax frames, and its screen indexes past the last loaded frame made drawFrame() read
+		// a missing time and throw whenever a radar image or forecast hour was unavailable
+		this.timing.delay = buildDelay(radarInfo.length, this.startOnLastFrame);
+		this.calcNavTiming();
+		// a refresh with fewer frames must not leave the strip on a frame that no longer exists
+		if (this.screenIndex >= radarInfo.length) this.screenIndex = radarInfo.length - 1;
 
 		this.times = radarInfo.map((radar) => radar.time);
 		this.setStatus(STATUS.loaded);
@@ -219,7 +225,9 @@ class FilmstripWeatherDisplay extends WeatherDisplay {
 
 	// show the frame for the current screen index: the time in the header and the strip scrolled to the frame
 	drawFrame() {
-		const time = this.times[this.screenIndex].toLocaleString(DateTime.TIME_SIMPLE);
+		const frameTime = this.times?.[Math.max(this.screenIndex, 0)];
+		if (!frameTime) return;
+		const time = frameTime.toLocaleString(DateTime.TIME_SIMPLE);
 		const timePadded = time.length >= 8 ? time : `&nbsp;${time} `;
 		this.elem.querySelector('.header .right .time').innerHTML = timePadded;
 
