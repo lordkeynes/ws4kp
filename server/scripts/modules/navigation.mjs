@@ -84,14 +84,20 @@ const countLoadedDisplays = () => displays.reduce((acc, display) => {
 	return acc;
 }, 0);
 
-// a display that still has data is showable even if its latest refresh failed:
-// a single unexpected error in a module's catch block sets STATUS.failed even
-// when old data exists, which silently dropped the display from the rotation
-// until the page was reloaded. On a 24/7 stream this shrinks the cycle to a
-// few screens looping forever. Treat has-data displays as displayable.
+// a display whose latest refresh failed is still showable while it holds data from an earlier
+// load: a single unexpected error in a module's catch block sets STATUS.failed even when old
+// data exists, which silently dropped the display from the rotation until the page was reloaded.
+// On a 24/7 stream this shrinks the cycle to a few screens looping forever.
+// Only failed/retrying/loading fall back to old data: disabled displays (almanac, hourly and
+// current conditions keep fetching for other modules) and noData (a fresh answer of "nothing to
+// show", e.g. latest observations with no stations) must stay out of the rotation.
+const FALLBACK_STATUSES = [STATUS.failed, STATUS.retrying, STATUS.loading];
+const hasData = (data) => (Array.isArray(data) ? data.length > 0 : !!data);
 const isDisplayable = (display) => !!display
-	&& (display.status === STATUS.loaded || !!display.data)
-	&& display?.timing?.totalScreens > 0;
+	&& display.enabled
+	&& display?.timing?.totalScreens > 0
+	&& (display.status === STATUS.loaded
+		|| (FALLBACK_STATUSES.includes(display.status) && hasData(display.data)));
 
 const hideAllCanvases = () => {
 	displays.forEach((display) => display.hideCanvas());

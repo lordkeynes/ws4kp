@@ -6,6 +6,8 @@ import setHeadend from './headend.mjs';
 let playlist;
 let currentTrack = 0;
 let player;
+// tracks in a row that failed to load, reset once one plays
+let consecutiveErrors = 0;
 let sliderTimeout = null;
 let volumeSlider = null;
 let volumeSliderInput = null;
@@ -315,6 +317,13 @@ const initializePlayer = () => {
 	// add event handlers
 	player.addEventListener('canplay', playerCanPlay);
 	player.addEventListener('ended', playerEnded);
+	// a missing or corrupt file never fires 'ended', which would stop the music for good on a
+	// 24/7 stream. skip to the next track, but give up after a full pass of failures so a broken
+	// music folder doesn't spin through requests forever
+	player.addEventListener('error', playerError);
+	player.addEventListener('playing', () => {
+		consecutiveErrors = 0;
+	});
 
 	// get the first file
 	player.src = `music/${playlist.availableFiles[currentTrack]}`;
@@ -330,6 +339,18 @@ const playerCanPlay = async () => {
 	if (!mediaPlaying.value) return;
 	// start playing
 	startMedia();
+};
+
+const playerError = () => {
+	consecutiveErrors += 1;
+	console.warn(`Music: couldn't play ${playlist.availableFiles[currentTrack]} (${player.error?.message || player.error?.code || 'unknown error'})`);
+	if (consecutiveErrors >= playlist.availableFiles.length) {
+		console.error('Music: every track failed to play, stopping');
+		consecutiveErrors = 0;
+		stopMedia();
+		return;
+	}
+	playerEnded();
 };
 
 const playerEnded = () => {
