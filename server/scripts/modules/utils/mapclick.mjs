@@ -11,6 +11,7 @@
 
 import { safeJson } from './fetch.mjs';
 import { debugFlag } from './debug.mjs';
+import { StationInfo } from './data-loader.mjs';
 
 /**
  * Parse MapClick date format to JavaScript Date
@@ -388,12 +389,20 @@ export const enhanceObservationWithMapClick = async (observationData, options = 
 		return returnOriginalData('no original observation data');
 	}
 
-	// Look up station coordinates from global StationInfo
-	if (!stationId || typeof window === 'undefined' || !window.StationInfo) {
+	if (!stationId) {
 		return returnOriginalData('no station ID');
 	}
 
-	const stationLookup = Object.values(window.StationInfo).find((s) => s.id === stationId);
+	// Look up station coordinates from the station list. This used to read window.StationInfo,
+	// which nothing sets since the data loader moved to a module promise, so the MapClick
+	// fallback never ran and stations reporting an empty description or icon were always dropped
+	let stationInfo;
+	try {
+		stationInfo = await StationInfo;
+	} catch {
+		return returnOriginalData('station list unavailable');
+	}
+	const stationLookup = stationInfo?.[stationId] ?? Object.values(stationInfo ?? {}).find((s) => s.id === stationId);
 	if (!stationLookup) {
 		let reason = null;
 		if (stationId.length === 4) { // MapClick only supports 4-letter station IDs, so other failures are "expected"

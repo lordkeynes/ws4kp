@@ -28,6 +28,9 @@ class WeatherDisplay {
 		this.navId = navId;
 		this.elemId = elemId;
 		this.data = undefined;
+		// true once a load has succeeded since the last location change, navigation only falls back to
+		// old data from a load that actually succeeded (some displays fill in placeholders before fetching)
+		this.hasLoaded = false;
 		this.loadingStatus = STATUS.loading;
 		this.name = name ?? elemId;
 		this.getDataCallbacks = [];
@@ -130,6 +133,7 @@ class WeatherDisplay {
 	reset() {
 		this.clearAutoReload();
 		this.data = undefined;
+		this.hasLoaded = false;
 		this.status = STATUS.loading;
 		this.checkbox?.classList.remove(...statusClasses);
 		this.hideCanvas();
@@ -138,6 +142,7 @@ class WeatherDisplay {
 	// set data status and send update to navigation module
 	setStatus(value) {
 		this.status = value;
+		if (value === STATUS.loaded) this.hasLoaded = true;
 		updateStatus({
 			id: this.navId,
 			status: this.status,
@@ -163,6 +168,7 @@ class WeatherDisplay {
 		// refresh doesn't delete existing data, and is reused if the silent refresh fails
 		if (!refresh) {
 			this.data = undefined;
+			this.hasLoaded = false;
 			// clear any refresh timers
 			this.clearAutoReload();
 		}

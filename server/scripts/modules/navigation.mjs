@@ -90,14 +90,16 @@ const countLoadedDisplays = () => displays.reduce((acc, display) => {
 // On a 24/7 stream this shrinks the cycle to a few screens looping forever.
 // Only failed/retrying/loading fall back to old data: disabled displays (almanac, hourly and
 // current conditions keep fetching for other modules) and noData (a fresh answer of "nothing to
-// show", e.g. latest observations with no stations) must stay out of the rotation.
+// show", e.g. latest observations with no stations) must stay out of the rotation, and the old
+// data has to come from a load that succeeded: SPC Outlook fills in empty placeholders before it
+// fetches, which crashed its drawCanvas when the fetch failed.
 const FALLBACK_STATUSES = [STATUS.failed, STATUS.retrying, STATUS.loading];
 const hasData = (data) => (Array.isArray(data) ? data.length > 0 : !!data);
 const isDisplayable = (display) => !!display
 	&& display.enabled
 	&& display?.timing?.totalScreens > 0
 	&& (display.status === STATUS.loaded
-		|| (FALLBACK_STATUSES.includes(display.status) && hasData(display.data)));
+		|| (FALLBACK_STATUSES.includes(display.status) && display.hasLoaded && hasData(display.data)));
 
 const hideAllCanvases = () => {
 	displays.forEach((display) => display.hideCanvas());
